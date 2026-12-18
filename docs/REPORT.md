@@ -89,7 +89,7 @@ Per-fold scores are in `results/cv_folds.csv`.
 
 The 2023 analysis (the notebook in `notebooks/`) used the same split and reported accuracy. The best model then was a tuned random forest trained on K-means SMOTE data, at 98.33%; the networks reached 97.02%, 96.43%, 90.24% and 96.79%. On the same split the current code gives 98.45% for the random forest and 95.36%, 96.90%, 90.83% and 96.31% for the networks trained the same way. The conclusion that a tuned random forest beats every network holds.
 
-The 2023 oversampling was done correctly: SMOTE and K-means SMOTE were applied after the split and to the training rows only, and the networks were never resampled, so no synthetic copy of a test patient reached training. Separately, the imputation statistics were computed on all rows before the split (section 7), and the network epoch counts were chosen on test accuracy (section 8).
+The 2023 oversampling was done correctly: SMOTE and K-means SMOTE were applied after the split and to the training rows only, and the networks were never resampled, so no synthetic copy of a test patient reached training. Scaling was used only by the hybrid naive Bayes, inside its scikit-learn pipeline, so it was refitted with the model and did not leak either. Separately, the imputation statistics were computed on all rows before the split (section 7), and the network epoch counts were chosen on test accuracy (section 8).
 
 ## 6. Findings
 
@@ -107,6 +107,7 @@ The 2023 oversampling was done correctly: SMOTE and K-means SMOTE were applied a
 | One 70/30 split | Repeated stratified 5-fold cross-validation, with the 2023 split kept for comparison |
 | Imputation statistics computed on all rows before splitting | Fitted on training rows only, inside every fold |
 | Classical models trained on balanced data, networks on imbalanced data | Both reported for the networks; every model on balanced data in cross-validation |
+| Only the hybrid naive Bayes scaled its inputs | SVM, logistic regression, k-NN and MLP also get a `StandardScaler`, fitted on training rows |
 | SMOTE unseeded | All randomness seeded; results reproduce from run to run |
 | Colab notebook reading from a personal Google Drive | A Python package and command-line script, with the data shipped and checked by SHA-256 |
 | Keras | PyTorch |
