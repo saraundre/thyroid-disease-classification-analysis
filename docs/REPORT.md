@@ -91,6 +91,8 @@ The 2023 analysis (the notebook in `notebooks/`) used the same split and reporte
 
 The 2023 oversampling was done correctly: SMOTE and K-means SMOTE were applied after the split and to the training rows only, and the networks were never resampled, so no synthetic copy of a test patient reached training. Scaling was used only by the hybrid naive Bayes, inside its scikit-learn pipeline, so it was refitted with the model and did not leak either. Separately, the imputation statistics were computed on all rows before the split (section 7), and the network epoch counts were chosen on test accuracy (section 8).
 
+One difference affects how the 2023 ranking should be read. In 2023 the SVM, logistic regression, k-NN and MLP, which all depend on the scale of their inputs, were trained on unstandardised features, so that comparison was partly between scaled and unscaled models. The current code standardises all four on the training rows, and the random forest still leads (section 5.1). The four networks take the transformed features without standardisation, in 2023 and here.
+
 ## 6. Findings
 
 1. **The random forest is the best general model.** It leads on macro F1 and accuracy in both protocols.
