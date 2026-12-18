@@ -14,8 +14,12 @@ import numpy as np
 import torch
 from torch import nn
 
-N_FEATURES = 20
-N_CLASSES = 3
+N_FEATURES = 20  # columns produced by data.Preprocessor
+N_CLASSES = 3   # hyperthyroid, hypothyroid, negative
+
+# Every network returns raw scores (logits), one per class. The softmax is
+# applied inside the loss during training, and predict() takes the largest
+# score, so no final softmax layer is needed.
 
 
 class DenseNet(nn.Module):
@@ -30,6 +34,7 @@ class DenseNet(nn.Module):
         )
 
     def forward(self, x):
+        # x: (batch, 20) -> (batch, 3)
         return self.net(x)
 
 
@@ -45,6 +50,9 @@ class LSTMNet(nn.Module):
         )
 
     def forward(self, x):
+        # Treat the 20 features as 20 time steps of one value each:
+        # (batch, 20) -> (batch, 20, 1). The LSTM's final hidden state,
+        # (batch, 64), summarises the whole record.
         _, (h, _) = self.lstm(x.unsqueeze(-1))
         return self.head(h[-1])
 
@@ -63,6 +71,9 @@ class DenseThenConvNet(nn.Module):
         self.out = nn.Linear(64 * 63, N_CLASSES)
 
     def forward(self, x):
+        # The same dense layers are applied to each feature value separately,
+        # then the strongest response per channel is kept across the 20
+        # features and convolved as a 128-step signal.
         h = self.dense(x.unsqueeze(-1))          # (batch, 20, 128)
         h = h.max(dim=1).values.unsqueeze(1)     # (batch, 1, 128)
         h = self.conv(h)                          # (batch, 64, 63)
@@ -87,9 +98,13 @@ class MLPCNNNet(nn.Module):
         self.head = nn.Sequential(nn.Linear(2 * N_CLASSES, 64), nn.ReLU(), nn.Linear(64, N_CLASSES))
 
     def forward(self, x):
+        # The MLP reads the record as a flat vector; the CNN reads it as a
+        # one-channel signal, (batch, 1, 20). Their two 3-class outputs are
+        # joined into 6 values and combined by the head.
         return self.head(torch.cat([self.mlp(x), self.cnn(x.unsqueeze(1))], dim=1))
 
 
+# Name -> (network class, training epochs).
 NETWORKS = {
     "NN 1: dense": (DenseNet, 50),
     "NN 2: LSTM": (LSTMNet, 200),
@@ -107,22 +122,30 @@ class TorchClassifier:
     """
 
     def __init__(self, network, epochs: int, seed: int = 0, batch_size: int = 32, lr: float = 1e-3):
+        """network is the nn.Module class (not an instance); a new one is built on every fit()."""
         self.network, self.epochs, self.seed = network, epochs, seed
         self.batch_size, self.lr = batch_size, lr
 
     def fit(self, X, y):
+        """Train a new network on X (n_rows, 20) and integer labels y."""
+        # Seed both PyTorch (weight initialisation, dropout) and NumPy
+        # (row order), so a run can be repeated exactly.
         torch.manual_seed(self.seed)
         rng = np.random.default_rng(self.seed)
         X = torch.as_tensor(np.asarray(X), dtype=torch.float32)
         y = torch.as_tensor(np.asarray(y), dtype=torch.long)
+
+        # Keep a random 80% of the rows for training (see the class docstring).
         n_train = int(len(X) * 0.8)
         keep = torch.as_tensor(rng.permutation(len(X))[:n_train])
         X, y = X[keep], y[keep]
+
         self.model_ = self.network()
         opt = torch.optim.Adam(self.model_.parameters(), lr=self.lr)
-        loss_fn = nn.CrossEntropyLoss()
-        self.model_.train()
+        loss_fn = nn.CrossEntropyLoss()  # softmax and log-loss in one step
+        self.model_.train()  # dropout on
         for _ in range(self.epochs):
+            # Shuffle every epoch, then take mini-batches of batch_size rows.
             order = torch.as_tensor(rng.permutation(n_train))
             for start in range(0, n_train, self.batch_size):
                 idx = order[start:start + self.batch_size]
@@ -132,11 +155,13 @@ class TorchClassifier:
         return self
 
     def predict(self, X):
-        self.model_.eval()
-        with torch.no_grad():
+        """Return the class with the highest score for each row."""
+        self.model_.eval()  # dropout off
+        with torch.no_grad():  # no gradients needed for prediction
             logits = self.model_(torch.as_tensor(np.asarray(X), dtype=torch.float32))
         return logits.argmax(dim=1).numpy()
 
 
 def neural_models(seed: int = 0) -> dict:
+    """Name -> untrained TorchClassifier for the four networks."""
     return {name: TorchClassifier(net, epochs, seed=seed) for name, (net, epochs) in NETWORKS.items()}

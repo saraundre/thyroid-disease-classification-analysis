@@ -16,30 +16,37 @@ DATA = ROOT / "data"
 
 
 class Loading(unittest.TestCase):
+    """Data loading and preprocessing, on the real UCI files in data/."""
+
     @classmethod
     def setUpClass(cls):
-        cls.X, cls.y = load(DATA)
+        cls.X, cls.y = load(DATA)  # loaded once for all tests in this class
 
     def test_counts(self):
+        """The joined label gives the known class sizes."""
         self.assertEqual(len(self.y), 2800)
         self.assertEqual(self.y.value_counts().to_dict(),
                          {"negative": 2503, "hypothyroid": 220, "hyperthyroid": 77})
 
     def test_twenty_features(self):
+        """Preprocessing gives 20 columns with no missing values left."""
         X = Preprocessor().fit(self.X).transform(self.X)
         self.assertEqual(X.shape, (2800, 20))
         self.assertEqual(len(FEATURES), 20)
         self.assertFalse(np.isnan(X).any())
 
     def test_flags_are_binary(self):
+        """Every column after the first five is 0 or 1."""
         X = Preprocessor().fit(self.X).transform(self.X)
         self.assertTrue(set(np.unique(X[:, 5:])) <= {0.0, 1.0})
 
     def test_implausible_age_is_treated_as_missing(self):
+        """The age of 455 is imputed, so no transformed age exceeds sqrt(120)."""
         X = Preprocessor().fit(self.X).transform(self.X)
         self.assertLess(X[:, 0].max(), np.sqrt(120) + 1e-9)
 
     def test_imputation_uses_training_rows_only(self):
+        """Fill-in values depend on the rows passed to fit() and on no others."""
         train = self.X.iloc[:1000]
         prep = Preprocessor().fit(train)
         self.assertEqual(prep.medians_["TSH"], train["TSH"].median())
@@ -50,12 +57,16 @@ class Loading(unittest.TestCase):
         self.assertNotEqual(Preprocessor().fit(shifted).medians_["TSH"], prep.medians_["TSH"])
 
     def test_label_encoding(self):
+        """Class names map to their index in CLASSES."""
         self.assertEqual(CLASSES, sorted(CLASSES))
         self.assertEqual(list(encode_labels(self.y[:3])), [CLASSES.index(v) for v in self.y[:3]])
 
 
 class Models(unittest.TestCase):
+    """The models, on small random data shaped like the real features (5 continuous, 15 binary)."""
+
     def test_hybrid_nb_blends_two_models(self):
+        """The blended probabilities have one column per class and sum to 1."""
         rng = np.random.default_rng(0)
         X = np.hstack([rng.normal(size=(60, 5)), rng.integers(0, 2, size=(60, 15))]).astype(float)
         y = np.repeat([0, 1, 2], 20)
@@ -64,6 +75,7 @@ class Models(unittest.TestCase):
         np.testing.assert_allclose(proba.sum(axis=1), 1.0)
 
     def test_every_classical_model_fits(self):
+        """All ten classical models train and predict one label per row."""
         rng = np.random.default_rng(1)
         X = np.hstack([rng.normal(size=(90, 5)), rng.integers(0, 2, size=(90, 15))]).astype(float)
         y = np.repeat([0, 1, 2], 30)

@@ -14,6 +14,7 @@ import argparse
 import sys
 from pathlib import Path
 
+# Make the thyroid package importable without installing it.
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -22,6 +23,7 @@ from thyroid.experiment import cross_validate, holdout, summarise  # noqa: E402
 
 
 def main(argv=None) -> int:
+    """Parse the options, run both protocols and write three CSV files to --out."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--data", default=str(ROOT / "data"), help="folder for the UCI files (downloaded if missing)")
     p.add_argument("--out", default=str(ROOT / "results"))
@@ -31,15 +33,20 @@ def main(argv=None) -> int:
     p.add_argument("--cv-neural", action="store_true", help="include the networks in cross-validation")
     args = p.parse_args(argv)
 
+    # Load the records (downloading only if data/ is empty) and check them
+    # against the published checksums.
     X, y = load(download(args.data))
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     print(f"{len(y)} records: " + ", ".join(f"{k} {v}" for k, v in y.value_counts().items()))
 
+    # 1. The fixed 70/30 split used in 2023 -> holdout.csv
     hold = holdout(X, y, seed=args.seed, include_neural=not args.no_neural)
     hold.to_csv(out / "holdout.csv", index=False, float_format="%.4f")
     print("\nHold-out split (840 test rows)\n" + hold.round(4).to_string(index=False))
 
+    # 2. Repeated stratified 5-fold cross-validation -> cv_folds.csv (every
+    #    fold) and cv_summary.csv (mean and standard deviation per model).
     cv = cross_validate(X, y, seed=args.seed, n_repeats=args.repeats,
                         include_neural=args.cv_neural and not args.no_neural)
     cv.to_csv(out / "cv_folds.csv", index=False, float_format="%.4f")

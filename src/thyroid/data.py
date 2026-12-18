@@ -4,6 +4,13 @@ The two source files, allhypo.data and allhyper.data, describe the same 2,800
 patients in the same order and differ only in their diagnosis column. They are
 joined row by row into one three-class label: hypothyroid, hyperthyroid or
 negative.
+
+Typical use:
+
+    X_raw, y = load(download("data"))
+    prep = Preprocessor().fit(X_raw_train)      # learn from training rows only
+    X_train = prep.transform(X_raw_train)
+    X_test = prep.transform(X_raw_test)
 """
 
 from __future__ import annotations
@@ -18,7 +25,12 @@ import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 
+# ---------------------------------------------------------------------------
+# Source files
+# ---------------------------------------------------------------------------
+
 UCI_ZIP = "https://archive.ics.uci.edu/static/public/102/thyroid+disease.zip"
+
 # SHA-256 of the two files as published by UCI (and as used in 2023). A moved
 # or changed file fails loudly here instead of silently changing the results.
 FILES = {
@@ -26,6 +38,9 @@ FILES = {
     "allhyper.data": "0f51a31e457233ce24b38a8ee4f47089a240e76af547eaa8595461be98e36f75",
 }
 
+# The files have no header row. These are the 30 columns in file order, as
+# listed in the UCI documentation. Each "... measured" column says whether the
+# assay next to it was taken; the assay value itself is "?" when it was not.
 RAW_COLUMNS = [
     "age", "sex", "on thyroxine", "query on thyroxine", "on antithyroid medication",
     "sick", "pregnant", "thyroid surgery", "I131 treatment", "query hypothyroid",
@@ -35,32 +50,48 @@ RAW_COLUMNS = [
     "referral source", "diagnosis",
 ]
 
-# Hormone assays kept as features, and the transform that made each one closest
-# to symmetric in the 2023 analysis. TT4 is left out: it is almost a linear
-# function of FTI and T4U (FTI is computed from TT4 and T4U), which the
-# variance inflation factors confirmed.
+# ---------------------------------------------------------------------------
+# Features and classes
+# ---------------------------------------------------------------------------
+
+# Age and the hormone assays kept as features, each with the transform that
+# made it closest to symmetric in the 2023 analysis. Left out:
+#   TT4  almost a linear function of FTI and T4U (FTI is computed from TT4
+#        and T4U), which the variance inflation factors confirmed.
+#   TBG  missing for every patient.
+# The "... measured" columns are also left out: once missing values are
+# imputed, they only repeat whether a value was missing.
 NUMERIC = {"age": np.sqrt, "TSH": np.log1p, "T3": np.sqrt, "T4U": np.log1p, "FTI": np.sqrt}
 
+# Yes/no fields from the patient record. Sex is stored as M/F, the rest as t/f.
+# Sex must stay first: Preprocessor.transform() encodes it separately.
 FLAGS = [
     "sex", "on thyroxine", "query on thyroxine", "on antithyroid medication", "sick",
     "pregnant", "thyroid surgery", "I131 treatment", "query hypothyroid",
     "query hyperthyroid", "lithium", "goitre", "tumor", "hypopituitary", "psych",
 ]
 
+# Feature order matters: models.HybridNB relies on the five continuous features
+# coming first.
 FEATURES = list(NUMERIC) + FLAGS  # 5 continuous then 15 binary, 20 in all
 CLASSES = ["hyperthyroid", "hypothyroid", "negative"]  # alphabetical, as LabelEncoder sorts
 
+# Diagnoses grouped into the two disease classes. Everything else is negative.
 HYPO = {"compensated hypothyroid", "primary hypothyroid", "secondary hypothyroid"}
 HYPER = {"hyperthyroid", "T3 toxic", "goitre"}
 
 MAX_PLAUSIBLE_AGE = 120
 
 
+# ---------------------------------------------------------------------------
+# Loading
+# ---------------------------------------------------------------------------
+
 def download(data_dir: str | Path) -> Path:
     """Fetch the two source files from the UCI repository if they are not already there.
 
     The repository ships both files in data/, so this only runs when they
-    have been deleted or a different folder is given.
+    have been deleted or a different folder is given. Returns the folder.
     """
     data_dir = Path(data_dir)
     if all((data_dir / f).exists() for f in FILES):
@@ -74,6 +105,12 @@ def download(data_dir: str | Path) -> Path:
 
 
 def _read(path: Path) -> pd.DataFrame:
+    """Read one source file into a DataFrame, with "?" read as missing.
+
+    The last field holds both the diagnosis and the record number, for
+    example "negative.|3733". It is split into a "diagnosis" column (trailing
+    full stop removed) and an integer "record" column.
+    """
     df = pd.read_csv(path, names=RAW_COLUMNS, na_values=["?"], index_col=False)
     diagnosis = df.pop("diagnosis").str.split("|", expand=True)
     df["diagnosis"] = diagnosis[0].str.rstrip(".")
@@ -82,6 +119,7 @@ def _read(path: Path) -> pd.DataFrame:
 
 
 def verify(data_dir: str | Path) -> None:
+    """Raise ValueError if either source file differs from the published UCI file."""
     for name, expected in FILES.items():
         actual = hashlib.sha256((Path(data_dir) / name).read_bytes()).hexdigest()
         if actual != expected:
@@ -89,22 +127,36 @@ def verify(data_dir: str | Path) -> None:
 
 
 def load(data_dir: str | Path) -> tuple[pd.DataFrame, pd.Series]:
-    """Return the 2,800 records as raw features and a three-class label."""
+    """Return the 2,800 records as raw features and a three-class label.
+
+    The features are returned unprocessed (missing values included), so that
+    Preprocessor can be fitted on training rows only.
+    """
     data_dir = Path(data_dir)
     verify(data_dir)
     hypo = _read(data_dir / "allhypo.data")
     hyper = _read(data_dir / "allhyper.data")
+    # The join below is by position, so first make sure row i is the same
+    # patient in both files.
     if not (hypo["record"].equals(hyper["record"])):
         raise ValueError("allhypo.data and allhyper.data are not in the same record order")
 
+    # allhypo.data gives the hypothyroid diagnosis and allhyper.data the
+    # hyperthyroid one. No patient has a positive diagnosis in both files, so
+    # the order of the two checks does not change any label.
     label = np.where(
         hypo["diagnosis"].isin(HYPO), "hypothyroid",
         np.where(hyper["diagnosis"].isin(HYPER), "hyperthyroid", "negative"),
     )
+    # The feature columns are identical in both files; take them from either.
     X = hypo[list(NUMERIC) + FLAGS].copy()
     y = pd.Series(label, name="label")
     return X, y
 
+
+# ---------------------------------------------------------------------------
+# Preprocessing
+# ---------------------------------------------------------------------------
 
 class Preprocessor(BaseEstimator, TransformerMixin):
     """Impute, transform and encode the raw columns into the 20 model features.
@@ -115,18 +167,27 @@ class Preprocessor(BaseEstimator, TransformerMixin):
     """
 
     def fit(self, X: pd.DataFrame, y=None):
+        """Learn the fill-in values from the training rows. y is ignored."""
         clean = self._clean(X)
+        # Medians rather than means: the hormone assays are heavily skewed.
         self.medians_ = clean[list(NUMERIC)].median()
         self.modes_ = clean[FLAGS].mode().iloc[0]
         return self
 
     def transform(self, X: pd.DataFrame) -> np.ndarray:
+        """Return an (n_rows, 20) float array in FEATURES order."""
         clean = self._clean(X)
+        # Fill gaps with the values learned in fit(), never with statistics
+        # of the rows being transformed.
         clean[list(NUMERIC)] = clean[list(NUMERIC)].fillna(self.medians_)
         clean[FLAGS] = clean[FLAGS].fillna(self.modes_)
+
         out = pd.DataFrame(index=clean.index)
+        # Continuous features: apply each column's symmetry transform.
         for name, fn in NUMERIC.items():
             out[name] = fn(clean[name].astype(float))
+        # Binary features as 0.0 / 1.0: sex is 1 for male, every other flag
+        # is 1 for "t" (true).
         out["sex"] = (clean["sex"] == "M").astype(float)
         for name in FLAGS[1:]:
             out[name] = (clean[name] == "t").astype(float)
@@ -134,6 +195,7 @@ class Preprocessor(BaseEstimator, TransformerMixin):
 
     @staticmethod
     def _clean(X: pd.DataFrame) -> pd.DataFrame:
+        """Copy X and mark impossible values as missing, so they are imputed."""
         clean = X.copy()
         # One record gives an age of 455, a data-entry error. Treat it as missing.
         clean.loc[clean["age"] > MAX_PLAUSIBLE_AGE, "age"] = np.nan
@@ -141,4 +203,5 @@ class Preprocessor(BaseEstimator, TransformerMixin):
 
 
 def encode_labels(y: pd.Series) -> np.ndarray:
+    """Map class names to integers in CLASSES order: hyperthyroid 0, hypothyroid 1, negative 2."""
     return y.map({name: i for i, name in enumerate(CLASSES)}).to_numpy()
