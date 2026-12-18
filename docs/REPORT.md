@@ -6,37 +6,44 @@ Fourteen models were compared for classifying 2,800 patient records as hypothyro
 
 Across 15 cross-validation folds, a random forest is the strongest model, with a macro F1 of 0.899 ± 0.020 and an accuracy of 98.1% ± 0.4%. The hybrid naive Bayes model has the highest balanced accuracy (0.911) and hyperthyroid recall (0.922) of all models. No neural network beats the random forest on a shared hold-out split.
 
-## 2. Data
+## 2. Background
+
+The thyroid gland sets the body's metabolic rate through two hormones, thyroxine (T4) and triiodothyronine (T3), under the control of thyroid-stimulating hormone (TSH) from the pituitary. In hypothyroidism the gland makes too little hormone; in hyperthyroidism it makes too much. Both are diagnosed mainly from blood tests read together with the patient's history, since the symptoms are vague and the same result can mean different things in a patient on thyroid medication, a pregnant patient or one who is ill for other reasons. Each record here holds exactly that combination: five hormone tests and fifteen history fields.
+
+The records come from the Garvan Institute in Sydney and were placed in the UCI repository by Ross Quinlan in 1987, formatted for his decision-tree program. The project began in 2023 as a notebook that compared models on one train/test split by accuracy; this version re-implements that study and extends its evaluation. Chapter 1 of the [guide](01-background.md) covers the medicine, the tests and the history in more detail.
+
+## 3. Data
 
 | | |
 |---|---|
-| Source | UCI Machine Learning Repository, Thyroid Disease (Quinlan, 1986; records from the Garavan Institute), CC BY 4.0, [doi:10.24432/C5D010](https://doi.org/10.24432/C5D010) |
+| Source | UCI Machine Learning Repository, Thyroid Disease (Quinlan, 1986; records from the Garvan Institute, Sydney), CC BY 4.0, [doi:10.24432/C5D010](https://doi.org/10.24432/C5D010) |
 | Files | `allhypo.data`, `allhyper.data`: the same 2,800 patients in the same order, with different diagnosis columns |
 | Classes | negative 2,503 (89.4%), hypothyroid 220 (7.9%), hyperthyroid 77 (2.75%) |
 | Features | 20: age, TSH, T3, T4U and FTI (transformed), sex, and 14 history flags |
 
-Section 1 of the [guide](01-data.md) gives the preparation steps. The two files are checked against their published SHA-256 on every load, and the record numbers are checked to match row by row before the files are joined.
+Chapter 2 of the [guide](02-data.md) gives the preparation steps. The two files are checked against their published SHA-256 on every load, and the record numbers are checked to match row by row before the files are joined.
 
-## 3. Method
+## 4. Method
 
 **Preprocessing.** Missing values are imputed with training medians (measurements) and training modes (flags). Skewed measurements are compressed with square-root or log transforms. TT4 is dropped because FTI is TT4 divided by T4U. One implausible age (455) is treated as missing. Every statistic is fitted on training rows only.
 
 **Balancing.** SMOTE oversamples the training rows of each fold until the classes are equal. Test rows are never resampled.
 
-**Models.** Hyperparameters are those selected by the 2023 grid searches ([guide, section 2](02-models.md)). The networks were rebuilt in PyTorch from the 2023 Keras designs.
+**Models.** Hyperparameters are those selected by the 2023 grid searches ([guide, chapter 3](03-models.md)). The networks were rebuilt in PyTorch from the 2023 Keras designs.
 
 **Protocols.**
 
 | Protocol | Splits | Training data | Models |
 |---|---|---|---|
 | Cross-validation (primary) | Repeated stratified 5-fold, 3 repeats, 15 test folds | SMOTE-balanced, every model | 10 classical + baseline |
-| Hold-out (2023 design) | One 70/30 split, `random_state=109`, 840 test rows | Classical: SMOTE. Networks: original and SMOTE, both reported | all 14 + baseline |
+| Hold-out, 2023 design | One 70/30 split, `random_state=109`, 840 test rows | Classical models: SMOTE. Networks: original, unbalanced | all 14 + baseline |
+| Hold-out, added in this version | The same split | Networks: SMOTE, so they can be compared with the classical models on equal terms | 4 networks |
 
 **Metrics.** Macro F1 (primary), balanced accuracy, hyperthyroid recall, accuracy.
 
-## 4. Results
+## 5. Results
 
-### 4.1 Cross-validation
+### 5.1 Cross-validation
 
 | Model | Macro F1 | Balanced accuracy | Hyperthyroid recall | Accuracy |
 |---|---|---|---|---|
@@ -54,7 +61,7 @@ Section 1 of the [guide](01-data.md) gives the preparation steps. The two files 
 
 Per-fold scores are in `results/cv_folds.csv`.
 
-### 4.2 Hold-out split (840 test patients, 26 hyperthyroid)
+### 5.2 Hold-out split (840 test patients, 26 hyperthyroid)
 
 | Model | Trained on | Macro F1 | Balanced accuracy | Hyperthyroid recall | Accuracy |
 |---|---|---|---|---|---|
@@ -78,11 +85,13 @@ Per-fold scores are in `results/cv_folds.csv`.
 | Bernoulli naive Bayes | SMOTE | 0.308 | 0.483 | 0.346 | 0.421 |
 | Gaussian naive Bayes | SMOTE | 0.235 | 0.639 | 0.923 | 0.163 |
 
-### 4.3 Comparison with 2023
+### 5.3 Comparison with 2023
 
 The 2023 analysis (the notebook in `notebooks/`) used the same split and reported accuracy. The best model then was a tuned random forest trained on K-means SMOTE data, at 98.33%; the networks reached 97.02%, 96.43%, 90.24% and 96.79%. On the same split the current code gives 98.45% for the random forest and 95.36%, 96.90%, 90.83% and 96.31% for the networks trained the same way. The conclusion that a tuned random forest beats every network holds.
 
-## 5. Findings
+The 2023 oversampling was done correctly: SMOTE and K-means SMOTE were applied after the split and to the training rows only, and the networks were never resampled, so no synthetic copy of a test patient reached training. Separately, the imputation statistics were computed on all rows before the split (section 7), and the network epoch counts were chosen on test accuracy (section 8).
+
+## 6. Findings
 
 1. **The random forest is the best general model.** It leads on macro F1 and accuracy in both protocols.
 2. **The hybrid naive Bayes model is the best detector of the rare class.** Gaussian and Bernoulli naive Bayes each fail on this data (macro F1 0.24 and 0.31), because each assumes one kind of feature and the records hold two. Applying each variant to the features it suits and blending the probabilities lifts macro F1 to 0.73. It also gives the highest hyperthyroid recall in both protocols, and in cross-validation the highest balanced accuracy and the most stable macro F1 (± 0.015). It produces more false positives than the random forest, which suits a screening setting.
@@ -90,7 +99,7 @@ The 2023 analysis (the notebook in `notebooks/`) used the same split and reporte
 4. **Balancing helps the networks that were failing on the rare class.** Trained on SMOTE data, network 1's hyperthyroid recall rose from 0.12 to 0.81, and network 2's from 0.58 to 0.85. Network 3 did not recover. Its design reduces the 20 features to one maximum per unit before the convolution, which may leave the convolution little to work with.
 5. **Sequence layers bring no advantage on a table.** The LSTM and CNN designs treat the feature order as meaningful, but the order of the columns is arbitrary. The best network is still 0.06 macro F1 behind the random forest on the same split.
 
-## 6. Changes from 2023
+## 7. Changes from 2023
 
 | 2023 | Now |
 |---|---|
@@ -102,7 +111,7 @@ The 2023 analysis (the notebook in `notebooks/`) used the same split and reporte
 | Colab notebook reading from a personal Google Drive | A Python package and command-line script, with the data shipped and checked by SHA-256 |
 | Keras | PyTorch |
 
-## 7. Limitations
+## 8. Limitations
 
 - **The networks were not cross-validated.** Fifteen runs of each on a laptop CPU take hours; their results come from the single hold-out split. `--cv-neural` runs them.
 - **Network settings were chosen on test accuracy in 2023.** Each network uses the epoch count that scored best on the 2023 test split, which flatters their hold-out results slightly.

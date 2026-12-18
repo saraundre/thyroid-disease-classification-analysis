@@ -1,4 +1,4 @@
-# 2. The models
+# 3. The models
 
 Fourteen models are compared: ten from scikit-learn and four neural networks. Their settings are the ones the 2023 grid searches selected (see the notebook in this repository's first commit). They are fixed in code, so every run trains the same models.
 
@@ -27,7 +27,7 @@ The hybrid naive Bayes model was designed for this study. Naive Bayes multiplies
 p = (1 - alpha) * gaussian.predict_proba(X[:, :5]) + alpha * bernoulli.predict_proba(X[:, 5:] > 0.5)
 ```
 
-Both single variants fail badly on this data (chapter 3). The hybrid does far better than either, which is the point of building it.
+Both single variants fail badly on this data (chapter 4). The hybrid does far better than either, which is the point of building it.
 
 ## Neural networks
 
@@ -42,7 +42,7 @@ The networks were designed in Keras in 2023 and are rebuilt here in PyTorch ([`n
 
 Networks 2, 3 and 4 read the 20 features as a sequence of 20 values with one channel, which lets a convolution or an LSTM run over them. The order of the features is arbitrary, though: TSH sits next to age only because of where the columns were placed. A convolution assumes neighbouring inputs are related, as neighbouring pixels or time steps are. That assumption does not hold for a table, so these designs carry less advantage on tabular data than on images or signals.
 
-The epoch counts are the ones that gave the best test accuracy in 2023. Choosing a setting by its test score makes that score optimistic, so the network results in chapter 3 lean slightly in the networks' favour.
+The epoch counts are the ones that gave the best test accuracy in 2023. Choosing a setting by its test score makes that score optimistic, so the network results in chapter 4 lean slightly in the networks' favour.
 
 ## The baseline
 

@@ -1,4 +1,4 @@
-# 3. Evaluating on imbalanced data
+# 4. Evaluating on imbalanced data
 
 ## Why accuracy misleads here
 
@@ -21,7 +21,7 @@ A note on averaging. scikit-learn's classification report prints both a *macro* 
 
 ## Two protocols
 
-**Hold-out (the 2023 design).** One 70/30 split with `random_state=109`, so the 840 test rows are exactly those of 2023. Classical models train on SMOTE-balanced data. The networks are trained twice: once on the original imbalanced data, as in 2023, and once on the balanced data, so every model can be compared on equal terms.
+**Hold-out (the 2023 design).** One 70/30 split with `random_state=109`, so the 840 test rows are exactly those of 2023. Classical models train on SMOTE-balanced data. The networks are trained twice: once on the original imbalanced data, as in 2023, and once on the balanced data. The balanced run is new in this version; in 2023 the oversamplers were only used for the classical models. It lets every model be compared on equal terms.
 
 **Repeated stratified 5-fold cross-validation (the comparison this repository argues for).** The data is split into five stratified folds, each model is trained five times and tested on each fold once, and the whole procedure is repeated three times with different shuffles: 15 test scores per model. Preprocessing and SMOTE are refitted inside every training fold. A single split of 840 rows holds only 26 hyperthyroid patients, so one patient moves that class's recall by almost 4 points. Fifteen folds give a mean and a spread instead of one number that may be lucky.
 

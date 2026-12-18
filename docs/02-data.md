@@ -1,8 +1,8 @@
-# 1. The data and how it is prepared
+# 2. The data and how it is prepared
 
 ## The records
 
-The data comes from the Garavan Institute in Sydney and was published by Ross Quinlan through the UCI Machine Learning Repository. It is one of the standard benchmark datasets for medical classification. Two of its files are used here:
+The data comes from the Garvan Institute in Sydney and was published by Ross Quinlan through the UCI Machine Learning Repository. It is one of the standard benchmark datasets for medical classification; [chapter 1](01-background.md) gives its history and explains the tests and diagnoses. Two of its files are used here:
 
 | File | Rows | Diagnosis column |
 |---|---|---|
@@ -25,7 +25,7 @@ The subtypes are merged into three classes:
 
 No record is positive in both files, so the merge never has to choose.
 
-The classes are badly imbalanced. Hyperthyroid records are 2.75% of the data, and a model that always answers "negative" is right 89% of the time. That one fact shapes the whole evaluation (chapter 3).
+The classes are badly imbalanced. Hyperthyroid records are 2.75% of the data, and a model that always answers "negative" is right 89% of the time. That one fact shapes the whole evaluation (chapter 4).
 
 ## From 29 columns to 20 features
 

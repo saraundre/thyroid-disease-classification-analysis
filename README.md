@@ -10,11 +10,13 @@ A comparison of fourteen machine learning models for diagnosing thyroid disease 
 
 | | Details |
 |---|---|
-| Source | Garavan Institute records, compiled by Ross Quinlan (1986), [doi:10.24432/C5D010](https://doi.org/10.24432/C5D010) |
+| Source | Garvan Institute (Sydney) records, compiled by Ross Quinlan (1986), [doi:10.24432/C5D010](https://doi.org/10.24432/C5D010) |
 | Files used | `allhypo.data` and `allhyper.data` (the same 2,800 patients, one labelled for hypothyroid conditions, the other for hyperthyroid) |
 | Classes | 2,503 negative, 220 hypothyroid, 77 hyperthyroid |
 | Features | 20: age, four hormone measurements (TSH, T3, T4U, FTI) and 15 yes/no fields such as sex, medication and past thyroid surgery |
 | Licence | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see [`data/NOTICE.md`](data/NOTICE.md) |
+
+[Background](docs/01-background.md) explains the thyroid disorders, the blood tests in the records and the history of the dataset.
 
 ## Results
 
@@ -85,7 +87,7 @@ results/                holdout.csv, cv_folds.csv, cv_summary.csv
 data/                   the two UCI files and their notice
 docs/
   GUIDE.md              technical guide: contents and glossary
-  01 to 03 *.md         guide chapters
+  01 to 04 *.md         guide chapters: background, data, models, evaluation
   REPORT.md             technical report
 notebooks/
   thyroid_disease_classification_2023.ipynb   the original 2023 analysis
