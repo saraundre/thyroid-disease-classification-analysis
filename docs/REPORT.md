@@ -6,6 +6,8 @@ Fourteen models were compared for classifying 2,800 patient records as hypothyro
 
 Across 15 cross-validation folds, a random forest is the strongest model, with a macro F1 of 0.899 ± 0.020 and an accuracy of 98.1% ± 0.4%. It beats the next-best model, a decision tree, in 13 of the 15 folds. The hybrid naive Bayes model finds the most hyperthyroid patients: 92% on average, more than logistic regression in 12 folds and more than the random forest in 14. Its balanced accuracy (0.911) is level with logistic regression and LDA. The price is more false alarms: on the hold-out split it flags 95 of 746 negative patients, where the random forest flags 9. No neural network beats the random forest on the shared hold-out split.
 
+A final test on 972 patients that played no part in any choice confirms the random forest (macro F1 0.885, accuracy 98.1%). On those patients one network, the LSTM trained on balanced data, is level with it (0.884). The hybrid naive Bayes, logistic regression and LDA find 21 or 22 of the 25 hyperthyroid patients there, level with each other.
+
 The random forest depends most on TSH and on FTI, the estimate of free thyroxine, followed by whether the patient takes thyroxine.
 
 ## 2. Background
@@ -50,6 +52,7 @@ The blend weight α = 0.464 and the Gaussian smoothing (`var_smoothing` = 0.0658
 | Cross-validation (primary) | Repeated stratified 5-fold, 3 repeats, 15 test folds | SMOTE-balanced, every model | 10 classical + baseline |
 | Hold-out, 2023 design | One 70/30 split, `random_state=109`, 840 test rows | Classical models: SMOTE. Networks: original, unbalanced | all 14 + baseline |
 | Hold-out, added in this version | The same split | Networks: SMOTE, so they can be compared with the classical models on equal terms | 4 networks |
+| Final independent test | Train on all 2,800, test once on the 972 patients of the UCI `.test` files | As the hold-out | all 14 + baseline |
 
 **Metrics.** Macro F1 (primary), balanced accuracy, hyperthyroid recall, accuracy. Where two models are close, they are compared fold by fold: the same 15 folds are used for every model, so the difference in each fold is a paired comparison.
 
@@ -172,9 +175,56 @@ Permutation importance on the hold-out test rows: the drop in macro F1 when one 
 
 The other twelve flags each change macro F1 by less than 0.005. The model leans on the same tests a clinician reads first: TSH, which the pituitary raises when the thyroid underperforms and lowers when it overperforms, and FTI, the estimate of free thyroxine. "On thyroxine" ranks third, which fits the background: a patient taking thyroxine can have abnormal results without untreated disease. Correlated features share importance (T4U is part of FTI), so a low score means a feature adds little given the others, not that it carries no information.
 
-### 5.7 Comparison with 2023
+### 5.7 Final independent test: 972 new patients
 
-The 2023 analysis (the notebook in `notebooks/`) used the same split and reported accuracy. The best model then was a tuned random forest trained on K-means SMOTE data, at 98.33%. For each network, the best saved test accuracy was 97.02%, 96.43%, 90.24% and 96.79%, at 50, 200, 50 and 500 epochs, the counts used here. On the same split the current code gives 98.45% for the random forest (trained on SMOTE) and 95.36%, 96.90%, 90.83% and 96.31% for the networks trained the same way. The conclusion that a tuned random forest beats every network holds.
+UCI ships 972 further patients in separate `.test` files, none of whom appear in the 2,800. Nothing in this study was trained, tuned or chosen on them. Every model was trained once on all 2,800 patients, with the settings used throughout, and scored once on the 972 (876 negative, 71 hypothyroid, 25 hyperthyroid). The ranges are 95% bootstrap intervals over the test patients.
+
+| Model | Trained on | Macro F1 (95% interval) | Balanced accuracy | Hyperthyroid found | Negatives correctly cleared | Accuracy |
+|---|---|---|---|---|---|---|
+| Random forest | SMOTE | **0.885** (0.83 to 0.93) | 0.885 | 17 / 25 | 866 / 876 | 0.981 |
+| NN 2: LSTM | SMOTE | **0.884** (0.83 to 0.93) | **0.939** | 21 / 25 | 856 / 876 | 0.975 |
+| NN 4: MLP + CNN | SMOTE | 0.845 (0.78 to 0.90) | 0.838 | 15 / 25 | 861 / 876 | 0.969 |
+| NN 4: MLP + CNN | original | 0.837 (0.77 to 0.89) | 0.833 | 14 / 25 | 860 / 876 | 0.969 |
+| MLP | SMOTE | 0.836 (0.77 to 0.89) | 0.845 | 15 / 25 | 857 / 876 | 0.967 |
+| Decision tree | SMOTE | 0.835 (0.77 to 0.89) | 0.846 | 15 / 25 | 859 / 876 | 0.969 |
+| NN 2: LSTM | original | 0.832 (0.77 to 0.88) | 0.869 | 16 / 25 | 848 / 876 | 0.962 |
+| k-nearest neighbours | SMOTE | 0.793 (0.73 to 0.85) | 0.812 | 16 / 25 | 845 / 876 | 0.947 |
+| NN 1: dense | SMOTE | 0.792 (0.73 to 0.84) | 0.861 | 16 / 25 | 838 / 876 | 0.951 |
+| Logistic regression | SMOTE | 0.767 (0.71 to 0.81) | 0.935 | **22 / 25** | 809 / 876 | 0.928 |
+| LDA | SMOTE | 0.761 (0.71 to 0.81) | 0.933 | **22 / 25** | 806 / 876 | 0.925 |
+| SVM (RBF) | SMOTE | 0.756 (0.68 to 0.82) | 0.728 | 7 / 25 | 865 / 876 | 0.964 |
+| Hybrid naive Bayes | SMOTE | 0.728 (0.68 to 0.77) | 0.898 | 21 / 25 | 798 / 876 | 0.912 |
+| NN 1: dense | original | 0.721 (0.64 to 0.79) | 0.687 | 5 / 25 | 865 / 876 | 0.959 |
+| NN 3: dense then CNN | SMOTE | 0.534 (0.50 to 0.56) | 0.614 | 0 / 25 | 823 / 876 | 0.913 |
+| NN 3: dense then CNN | original | 0.467 (0.44 to 0.49) | 0.571 | 0 / 25 | 773 / 876 | 0.856 |
+| Bernoulli naive Bayes | SMOTE | 0.345 (0.30 to 0.39) | 0.575 | 14 / 25 | 378 / 876 | 0.457 |
+| Majority class (baseline) | original | 0.316 | 0.333 | 0 / 25 | 876 / 876 | 0.901 |
+| Gaussian naive Bayes | SMOTE | 0.234 (0.21 to 0.26) | 0.667 | 22 / 25 | 130 / 876 | 0.227 |
+
+Paired comparisons, with both models scored on the same 2,000 resamples of the test patients:
+
+| Comparison | Metric | Difference | 95% interval |
+|---|---|---|---|
+| Random forest vs NN 2: LSTM (SMOTE) | Macro F1 | +0.001 | −0.05 to +0.06 |
+| Random forest vs NN 2: LSTM (SMOTE) | Hyperthyroid recall | −0.16 | −0.36 to +0.05 |
+| Random forest vs decision tree | Macro F1 | +0.050 | −0.01 to +0.11 |
+| Random forest vs MLP | Macro F1 | +0.050 | −0.003 to +0.11 |
+| Random forest vs k-nearest neighbours | Macro F1 | +0.092 | +0.04 to +0.14 |
+| Hybrid NB vs logistic regression | Hyperthyroid recall | −0.04 | −0.19 to +0.10 |
+| Hybrid NB vs random forest | Hyperthyroid recall | +0.16 | −0.06 to +0.37 |
+
+What holds on patients no setting was chosen on:
+
+- **The random forest generalises.** Its macro F1 on new patients (0.885) is close to its cross-validated 0.899, and its accuracy (98.1%) is unchanged.
+- **The LSTM trained on balanced data is level with the random forest.** On the 2023 hold-out split it was 0.06 macro F1 behind; here the two are 0.001 apart, and the LSTM finds four more hyperthyroid patients while raising ten more false alarms. The LSTM trained as in 2023, on unbalanced data, stays behind (0.832). So the 2023 conclusion that a tuned random forest beats every network holds for the networks as they were trained in 2023, but not for the balanced LSTM added in this version. That LSTM was trained with one seed, so this is one run, not an average.
+- **The rare-class detectors stay together.** Logistic regression and LDA find 22 of 25 hyperthyroid patients, the hybrid naive Bayes and the balanced LSTM 21, the random forest 17. The hybrid's cross-validated lead over logistic regression and LDA does not show here; on this set the three are level, one patient apart. The hybrid raises 78 false alarms among 876 negatives, against 10 for the random forest.
+- **Network 3 again finds no hyperthyroid patient,** with or without balancing.
+
+With 25 hyperthyroid patients, one patient moves that class's recall by 4 points, and most of the intervals above overlap. This test confirms the broad picture from cross-validation; it is too small to rank models that are close.
+
+### 5.8 Comparison with 2023
+
+The 2023 analysis (the notebook in `notebooks/`) used the same split and reported accuracy. The best model then was a tuned random forest trained on K-means SMOTE data, at 98.33%. For each network, the best saved test accuracy was 97.02%, 96.43%, 90.24% and 96.79%, at 50, 200, 50 and 500 epochs, the counts used here. On the same split the current code gives 98.45% for the random forest (trained on SMOTE) and 95.36%, 96.90%, 90.83% and 96.31% for the networks trained the same way. The conclusion that a tuned random forest beats every network, as the networks were trained in 2023, holds on this split and on the 972 new patients (section 5.7).
 
 The 2023 oversampling was done correctly: SMOTE and K-means SMOTE were applied after the split and to the training rows only, and the networks were never resampled, so no synthetic copy of a test patient reached training. Scaling was used only by the hybrid naive Bayes, inside its scikit-learn pipeline, so it was refitted with the model and did not leak either. Separately, the imputation statistics were computed on all rows before the split (section 7), and the network epoch counts were chosen on test accuracy (section 8).
 
@@ -182,12 +232,12 @@ One difference affects how the 2023 ranking should be read. In 2023 the SVM, log
 
 ## 6. Findings
 
-1. **The random forest is the best general model.** It leads on macro F1 and accuracy in both protocols, and beats the decision tree in 13 of 15 folds.
-2. **The hybrid naive Bayes model is the best detector of the rare class.** It finds 92% of hyperthyroid patients in cross-validation and 25 of 26 on the hold-out split, more than logistic regression, LDA or the random forest in most folds. Its design is what makes it work: Gaussian and Bernoulli naive Bayes each fail on this data (macro F1 0.24 and 0.31) because each assumes one kind of feature and the records hold two, and giving each kind of feature its own model lifts macro F1 to 0.73, with the steadiest macro F1 of the trained models (± 0.015). The cost is false alarms, 95 of 746 negative patients on the hold-out split. That trade suits a first screening step, where a missed diagnosis costs more than a follow-up test, and does not suit a final diagnosis.
+1. **The random forest is the best general model.** It leads on macro F1 and accuracy in cross-validation and on the hold-out split, beats the decision tree in 13 of 15 folds, and keeps its scores on 972 new patients (macro F1 0.885, accuracy 98.1%), where only the balanced LSTM matches it.
+2. **The hybrid naive Bayes model is among the best detectors of the rare class.** It finds 92% of hyperthyroid patients in cross-validation and 25 of 26 on the hold-out split, more than logistic regression, LDA or the random forest in most folds; on the 972 new patients it finds 21 of 25, level with logistic regression and LDA (22). Its design is what makes it work: Gaussian and Bernoulli naive Bayes each fail on this data (macro F1 0.24 and 0.31) because each assumes one kind of feature and the records hold two, and giving each kind of feature its own model lifts macro F1 to 0.73, with the steadiest macro F1 of the trained models (± 0.015). The cost is false alarms, 95 of 746 negative patients on the hold-out split. That trade suits a first screening step, where a missed diagnosis costs more than a follow-up test, and does not suit a final diagnosis.
 3. **The random forest relies on the central thyroid tests.** TSH and FTI are by far the most important features for the random forest, followed by whether the patient takes thyroxine.
 4. **Accuracy is not a usable headline on this data.** Network 1, trained as in 2023, scored 95.4% accuracy while finding 3 of 26 hyperthyroid patients. Network 3 scored 90.8% and found none.
 5. **Balancing helps the networks that were failing on the rare class.** Trained on SMOTE data, network 1's hyperthyroid recall rose from 0.12 to 0.81, and network 2's from 0.58 to 0.85. Network 3 did not recover. Its design reduces the 20 features to one maximum per unit before the convolution, which may leave the convolution little to work with.
-6. **Sequence layers bring no advantage on a table.** The LSTM and CNN designs treat the feature order as meaningful, but the order of the columns is arbitrary. The best network is still 0.06 macro F1 behind the random forest on the same split.
+6. **The networks' showing depends on how they are trained and tested.** Trained as in 2023, no network matches the random forest on any test set. Trained on balanced data, the LSTM is 0.06 macro F1 behind on the hold-out split but level on the 972 new patients. The convolutional designs gain nothing: they treat the order of the columns as meaningful, and in a table it is arbitrary.
 
 ## 7. Changes from 2023
 
@@ -200,17 +250,18 @@ One difference affects how the 2023 ranking should be read. In 2023 the SVM, log
 | Only the hybrid naive Bayes scaled its inputs | SVM, logistic regression, k-NN and MLP also get a `StandardScaler`, fitted on training rows |
 | SMOTE and K-means SMOTE compared | SMOTE only; K-means SMOTE is not used |
 | SMOTE unseeded | All randomness seeded; results reproduce from run to run |
+| The UCI `.test` files unused | A final independent test on their 972 patients, with bootstrap intervals |
 | Results per model as overall scores | Per-class results, paired fold comparisons, an analysis of the hybrid's design and feature importance |
 | Colab notebook reading from a personal Google Drive | A Python package and command-line scripts, with the data shipped and checked by SHA-256 |
 | Keras | PyTorch |
 
 ## 8. Limitations
 
-- **The networks were not cross-validated, and each was trained with one seed.** Fifteen runs of each on a laptop CPU take hours; their results come from the single hold-out split. `--cv-neural` runs them.
+- **The networks were not cross-validated, and each was trained with one seed.** This matters most for the balanced LSTM, whose tie with the random forest on new patients is a single run. Fifteen runs of each on a laptop CPU take hours; their results come from the single hold-out split. `--cv-neural` runs them.
 - **Network settings were chosen on test accuracy in 2023.** Each network uses the epoch count that scored best on the 2023 test split, which flatters their hold-out results slightly.
 - **The tuned hyperparameters come from 2023 grid searches on SMOTE data from one split.** They are reused, not re-tuned inside each fold. For the SVM, logistic regression, k-NN and MLP they were tuned on unstandardised features and are now applied to standardised ones.
 - **The records date from the 1980s, from one institute.** How well these models transfer to current assays or other populations is untested here.
-- **The separate UCI test files are not used.** `allhypo.test` and `allhyper.test` hold 972 further patients that played no part in any tuning; scoring the final models on them would be the cleanest independent check.
+- **The independent test is small for the rare class.** The 972 new patients include 25 hyperthyroid cases, so close models cannot be told apart on it (section 5.7). The test files come from the same source and period as the training files, so they test new patients, not a new hospital.
 - **47 of the 2,800 records have the same feature values as another record.** A duplicate pair can land on both sides of a split, which slightly favours models that memorise, such as 1-nearest-neighbour.
 
 ## 9. Reproducing
@@ -219,6 +270,7 @@ One difference affects how the 2023 ranking should be read. In 2023 the SVM, log
 pip install -r requirements.txt
 python src/run_experiments.py     # results/holdout.csv, cv_folds.csv, cv_summary.csv
 python src/run_analysis.py        # results/analysis/: per-class, paired, hybrid and importance tables
+python src/run_uci_test.py        # results/uci_test/: the final test on the 972 new patients
 ```
 
 | Step | Time on a laptop CPU |
@@ -227,6 +279,7 @@ python src/run_analysis.py        # results/analysis/: per-class, paired, hybrid
 | Networks, hold-out (each trained twice) | about 23 minutes, 10 of them for network 4 on SMOTE data |
 | Cross-validation, classical models | a few minutes |
 | `run_analysis.py` | about a minute |
+| `run_uci_test.py` | about 40 minutes with the networks, about a minute with `--no-neural` |
 
 Results in this report were produced with Python 3.11.9, scikit-learn 1.9.1, imbalanced-learn 0.14.2, NumPy 2.4.6, pandas 3.1.2 and PyTorch 2.16.0 (CPU). Every random step is seeded, so a rerun with these versions reproduces the tables exactly; other versions may differ in the last digit.
 

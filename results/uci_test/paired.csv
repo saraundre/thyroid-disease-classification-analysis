@@ -1,0 +1,10 @@
+model_a,model_b,metric,difference,low,high
+Random forest,Decision tree,macro_f1,0.0503,-0.0071,0.1098
+Random forest,MLP,macro_f1,0.0495,-0.0027,0.1050
+Random forest,k-nearest neighbours,macro_f1,0.0921,0.0430,0.1424
+Hybrid NB,Logistic regression,hyperthyroid_recall,-0.0400,-0.1875,0.0952
+Hybrid NB,LDA,hyperthyroid_recall,-0.0400,-0.1876,0.0909
+Hybrid NB,Random forest,hyperthyroid_recall,0.1600,-0.0556,0.3684
+Random forest,NN 2: LSTM,macro_f1,0.0013,-0.0517,0.0581
+Random forest,NN 2: LSTM,balanced_accuracy,-0.0542,-0.1217,0.0172
+Random forest,NN 2: LSTM,hyperthyroid_recall,-0.1600,-0.3637,0.0476

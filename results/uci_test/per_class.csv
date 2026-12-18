@@ -1,0 +1,58 @@
+model,trained_on,class,precision,recall,f1,patients,found
+Majority class (baseline),original,hyperthyroid,0.0000,0.0000,0.0000,25,0
+Majority class (baseline),original,hypothyroid,0.0000,0.0000,0.0000,71,0
+Majority class (baseline),original,negative,0.9012,1.0000,0.9481,876,876
+Decision tree,SMOTE,hyperthyroid,0.5556,0.6000,0.5769,25,15
+Decision tree,SMOTE,hypothyroid,0.9315,0.9577,0.9444,71,68
+Decision tree,SMOTE,negative,0.9851,0.9806,0.9828,876,859
+Random forest,SMOTE,hyperthyroid,0.7083,0.6800,0.6939,25,17
+Random forest,SMOTE,hypothyroid,0.9589,0.9859,0.9722,71,70
+Random forest,SMOTE,negative,0.9897,0.9886,0.9891,876,866
+SVM (RBF),SMOTE,hyperthyroid,0.5000,0.2800,0.3590,25,7
+SVM (RBF),SMOTE,hypothyroid,0.9420,0.9155,0.9286,71,65
+SVM (RBF),SMOTE,negative,0.9730,0.9874,0.9802,876,865
+Gaussian NB,SMOTE,hyperthyroid,0.0412,0.8800,0.0787,25,22
+Gaussian NB,SMOTE,hypothyroid,0.2262,0.9718,0.3670,71,69
+Gaussian NB,SMOTE,negative,0.9774,0.1484,0.2577,876,130
+Bernoulli NB,SMOTE,hyperthyroid,0.1647,0.5600,0.2545,25,14
+Bernoulli NB,SMOTE,hypothyroid,0.1057,0.7324,0.1847,71,52
+Bernoulli NB,SMOTE,negative,0.9570,0.4315,0.5948,876,378
+Hybrid NB,SMOTE,hyperthyroid,0.3000,0.8400,0.4421,25,21
+Hybrid NB,SMOTE,hypothyroid,0.6837,0.9437,0.7929,71,67
+Hybrid NB,SMOTE,negative,0.9925,0.9110,0.9500,876,798
+Logistic regression,SMOTE,hyperthyroid,0.3548,0.8800,0.5057,25,22
+Logistic regression,SMOTE,hypothyroid,0.7172,1.0000,0.8353,71,71
+Logistic regression,SMOTE,negative,0.9975,0.9235,0.9591,876,809
+LDA,SMOTE,hyperthyroid,0.3492,0.8800,0.5000,25,22
+LDA,SMOTE,hypothyroid,0.7030,1.0000,0.8256,71,71
+LDA,SMOTE,negative,0.9975,0.9201,0.9572,876,806
+k-nearest neighbours,SMOTE,hyperthyroid,0.6154,0.6400,0.6275,25,16
+k-nearest neighbours,SMOTE,hypothyroid,0.7375,0.8310,0.7815,71,59
+k-nearest neighbours,SMOTE,negative,0.9758,0.9646,0.9701,876,845
+MLP,SMOTE,hyperthyroid,0.6250,0.6000,0.6122,25,15
+MLP,SMOTE,hypothyroid,0.8718,0.9577,0.9128,71,68
+MLP,SMOTE,negative,0.9851,0.9783,0.9817,876,857
+NN 1: dense,original,hyperthyroid,0.8333,0.2000,0.3226,25,5
+NN 1: dense,original,hypothyroid,0.8493,0.8732,0.8611,71,62
+NN 1: dense,original,negative,0.9686,0.9874,0.9780,876,865
+NN 1: dense,SMOTE,hyperthyroid,0.4571,0.6400,0.5333,25,16
+NN 1: dense,SMOTE,hypothyroid,0.7778,0.9859,0.8696,71,70
+NN 1: dense,SMOTE,negative,0.9894,0.9566,0.9727,876,838
+NN 2: LSTM,original,hyperthyroid,0.6400,0.6400,0.6400,25,16
+NN 2: LSTM,original,hypothyroid,0.7802,1.0000,0.8765,71,71
+NN 2: LSTM,original,negative,0.9907,0.9680,0.9792,876,848
+NN 2: LSTM,SMOTE,hyperthyroid,0.6364,0.8400,0.7241,25,21
+NN 2: LSTM,SMOTE,hypothyroid,0.8875,1.0000,0.9404,71,71
+NN 2: LSTM,SMOTE,negative,0.9965,0.9772,0.9867,876,856
+NN 3: dense then CNN,original,hyperthyroid,0.0000,0.0000,0.0000,25,0
+NN 3: dense then CNN,original,hypothyroid,0.3352,0.8310,0.4777,71,59
+NN 3: dense then CNN,original,negative,0.9711,0.8824,0.9246,876,773
+NN 3: dense then CNN,SMOTE,hyperthyroid,0.0000,0.0000,0.0000,25,0
+NN 3: dense then CNN,SMOTE,hypothyroid,0.5039,0.9014,0.6465,71,64
+NN 3: dense then CNN,SMOTE,negative,0.9740,0.9395,0.9564,876,823
+NN 4: MLP + CNN,original,hyperthyroid,0.6667,0.5600,0.6087,25,14
+NN 4: MLP + CNN,original,hypothyroid,0.8831,0.9577,0.9189,71,68
+NN 4: MLP + CNN,original,negative,0.9840,0.9817,0.9829,876,860
+NN 4: MLP + CNN,SMOTE,hyperthyroid,0.7143,0.6000,0.6522,25,15
+NN 4: MLP + CNN,SMOTE,hypothyroid,0.8684,0.9296,0.8980,71,66
+NN 4: MLP + CNN,SMOTE,negative,0.9840,0.9829,0.9834,876,861

@@ -1,1 +1,2 @@
 data/*.data -text
+data/*.test -text

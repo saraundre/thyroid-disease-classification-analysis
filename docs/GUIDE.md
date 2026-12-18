@@ -35,6 +35,7 @@ flowchart LR
 | `experiment.py` | The hold-out and cross-validation protocols, the metrics |
 | `../run_experiments.py` | Command line: runs both protocols and writes `results/` |
 | `../run_analysis.py` | Command line: per-class results, paired fold comparisons, the hybrid's blend weight and feature importance, in `results/analysis/` |
+| `../run_uci_test.py` | Command line: trains on the 2,800 patients and scores once on the 972 held-back patients, in `results/uci_test/` |
 
 ## Glossary
 

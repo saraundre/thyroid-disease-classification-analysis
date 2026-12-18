@@ -1,0 +1,172 @@
+model,trained_on,true,predicted,count
+Majority class (baseline),original,hyperthyroid,hyperthyroid,0
+Majority class (baseline),original,hyperthyroid,hypothyroid,0
+Majority class (baseline),original,hyperthyroid,negative,25
+Majority class (baseline),original,hypothyroid,hyperthyroid,0
+Majority class (baseline),original,hypothyroid,hypothyroid,0
+Majority class (baseline),original,hypothyroid,negative,71
+Majority class (baseline),original,negative,hyperthyroid,0
+Majority class (baseline),original,negative,hypothyroid,0
+Majority class (baseline),original,negative,negative,876
+Decision tree,SMOTE,hyperthyroid,hyperthyroid,15
+Decision tree,SMOTE,hyperthyroid,hypothyroid,0
+Decision tree,SMOTE,hyperthyroid,negative,10
+Decision tree,SMOTE,hypothyroid,hyperthyroid,0
+Decision tree,SMOTE,hypothyroid,hypothyroid,68
+Decision tree,SMOTE,hypothyroid,negative,3
+Decision tree,SMOTE,negative,hyperthyroid,12
+Decision tree,SMOTE,negative,hypothyroid,5
+Decision tree,SMOTE,negative,negative,859
+Random forest,SMOTE,hyperthyroid,hyperthyroid,17
+Random forest,SMOTE,hyperthyroid,hypothyroid,0
+Random forest,SMOTE,hyperthyroid,negative,8
+Random forest,SMOTE,hypothyroid,hyperthyroid,0
+Random forest,SMOTE,hypothyroid,hypothyroid,70
+Random forest,SMOTE,hypothyroid,negative,1
+Random forest,SMOTE,negative,hyperthyroid,7
+Random forest,SMOTE,negative,hypothyroid,3
+Random forest,SMOTE,negative,negative,866
+SVM (RBF),SMOTE,hyperthyroid,hyperthyroid,7
+SVM (RBF),SMOTE,hyperthyroid,hypothyroid,0
+SVM (RBF),SMOTE,hyperthyroid,negative,18
+SVM (RBF),SMOTE,hypothyroid,hyperthyroid,0
+SVM (RBF),SMOTE,hypothyroid,hypothyroid,65
+SVM (RBF),SMOTE,hypothyroid,negative,6
+SVM (RBF),SMOTE,negative,hyperthyroid,7
+SVM (RBF),SMOTE,negative,hypothyroid,4
+SVM (RBF),SMOTE,negative,negative,865
+Gaussian NB,SMOTE,hyperthyroid,hyperthyroid,22
+Gaussian NB,SMOTE,hyperthyroid,hypothyroid,1
+Gaussian NB,SMOTE,hyperthyroid,negative,2
+Gaussian NB,SMOTE,hypothyroid,hyperthyroid,1
+Gaussian NB,SMOTE,hypothyroid,hypothyroid,69
+Gaussian NB,SMOTE,hypothyroid,negative,1
+Gaussian NB,SMOTE,negative,hyperthyroid,511
+Gaussian NB,SMOTE,negative,hypothyroid,235
+Gaussian NB,SMOTE,negative,negative,130
+Bernoulli NB,SMOTE,hyperthyroid,hyperthyroid,14
+Bernoulli NB,SMOTE,hyperthyroid,hypothyroid,7
+Bernoulli NB,SMOTE,hyperthyroid,negative,4
+Bernoulli NB,SMOTE,hypothyroid,hyperthyroid,6
+Bernoulli NB,SMOTE,hypothyroid,hypothyroid,52
+Bernoulli NB,SMOTE,hypothyroid,negative,13
+Bernoulli NB,SMOTE,negative,hyperthyroid,65
+Bernoulli NB,SMOTE,negative,hypothyroid,433
+Bernoulli NB,SMOTE,negative,negative,378
+Hybrid NB,SMOTE,hyperthyroid,hyperthyroid,21
+Hybrid NB,SMOTE,hyperthyroid,hypothyroid,1
+Hybrid NB,SMOTE,hyperthyroid,negative,3
+Hybrid NB,SMOTE,hypothyroid,hyperthyroid,1
+Hybrid NB,SMOTE,hypothyroid,hypothyroid,67
+Hybrid NB,SMOTE,hypothyroid,negative,3
+Hybrid NB,SMOTE,negative,hyperthyroid,48
+Hybrid NB,SMOTE,negative,hypothyroid,30
+Hybrid NB,SMOTE,negative,negative,798
+Logistic regression,SMOTE,hyperthyroid,hyperthyroid,22
+Logistic regression,SMOTE,hyperthyroid,hypothyroid,1
+Logistic regression,SMOTE,hyperthyroid,negative,2
+Logistic regression,SMOTE,hypothyroid,hyperthyroid,0
+Logistic regression,SMOTE,hypothyroid,hypothyroid,71
+Logistic regression,SMOTE,hypothyroid,negative,0
+Logistic regression,SMOTE,negative,hyperthyroid,40
+Logistic regression,SMOTE,negative,hypothyroid,27
+Logistic regression,SMOTE,negative,negative,809
+LDA,SMOTE,hyperthyroid,hyperthyroid,22
+LDA,SMOTE,hyperthyroid,hypothyroid,1
+LDA,SMOTE,hyperthyroid,negative,2
+LDA,SMOTE,hypothyroid,hyperthyroid,0
+LDA,SMOTE,hypothyroid,hypothyroid,71
+LDA,SMOTE,hypothyroid,negative,0
+LDA,SMOTE,negative,hyperthyroid,41
+LDA,SMOTE,negative,hypothyroid,29
+LDA,SMOTE,negative,negative,806
+k-nearest neighbours,SMOTE,hyperthyroid,hyperthyroid,16
+k-nearest neighbours,SMOTE,hyperthyroid,hypothyroid,0
+k-nearest neighbours,SMOTE,hyperthyroid,negative,9
+k-nearest neighbours,SMOTE,hypothyroid,hyperthyroid,0
+k-nearest neighbours,SMOTE,hypothyroid,hypothyroid,59
+k-nearest neighbours,SMOTE,hypothyroid,negative,12
+k-nearest neighbours,SMOTE,negative,hyperthyroid,10
+k-nearest neighbours,SMOTE,negative,hypothyroid,21
+k-nearest neighbours,SMOTE,negative,negative,845
+MLP,SMOTE,hyperthyroid,hyperthyroid,15
+MLP,SMOTE,hyperthyroid,hypothyroid,0
+MLP,SMOTE,hyperthyroid,negative,10
+MLP,SMOTE,hypothyroid,hyperthyroid,0
+MLP,SMOTE,hypothyroid,hypothyroid,68
+MLP,SMOTE,hypothyroid,negative,3
+MLP,SMOTE,negative,hyperthyroid,9
+MLP,SMOTE,negative,hypothyroid,10
+MLP,SMOTE,negative,negative,857
+NN 1: dense,original,hyperthyroid,hyperthyroid,5
+NN 1: dense,original,hyperthyroid,hypothyroid,1
+NN 1: dense,original,hyperthyroid,negative,19
+NN 1: dense,original,hypothyroid,hyperthyroid,0
+NN 1: dense,original,hypothyroid,hypothyroid,62
+NN 1: dense,original,hypothyroid,negative,9
+NN 1: dense,original,negative,hyperthyroid,1
+NN 1: dense,original,negative,hypothyroid,10
+NN 1: dense,original,negative,negative,865
+NN 1: dense,SMOTE,hyperthyroid,hyperthyroid,16
+NN 1: dense,SMOTE,hyperthyroid,hypothyroid,1
+NN 1: dense,SMOTE,hyperthyroid,negative,8
+NN 1: dense,SMOTE,hypothyroid,hyperthyroid,0
+NN 1: dense,SMOTE,hypothyroid,hypothyroid,70
+NN 1: dense,SMOTE,hypothyroid,negative,1
+NN 1: dense,SMOTE,negative,hyperthyroid,19
+NN 1: dense,SMOTE,negative,hypothyroid,19
+NN 1: dense,SMOTE,negative,negative,838
+NN 2: LSTM,original,hyperthyroid,hyperthyroid,16
+NN 2: LSTM,original,hyperthyroid,hypothyroid,1
+NN 2: LSTM,original,hyperthyroid,negative,8
+NN 2: LSTM,original,hypothyroid,hyperthyroid,0
+NN 2: LSTM,original,hypothyroid,hypothyroid,71
+NN 2: LSTM,original,hypothyroid,negative,0
+NN 2: LSTM,original,negative,hyperthyroid,9
+NN 2: LSTM,original,negative,hypothyroid,19
+NN 2: LSTM,original,negative,negative,848
+NN 2: LSTM,SMOTE,hyperthyroid,hyperthyroid,21
+NN 2: LSTM,SMOTE,hyperthyroid,hypothyroid,1
+NN 2: LSTM,SMOTE,hyperthyroid,negative,3
+NN 2: LSTM,SMOTE,hypothyroid,hyperthyroid,0
+NN 2: LSTM,SMOTE,hypothyroid,hypothyroid,71
+NN 2: LSTM,SMOTE,hypothyroid,negative,0
+NN 2: LSTM,SMOTE,negative,hyperthyroid,12
+NN 2: LSTM,SMOTE,negative,hypothyroid,8
+NN 2: LSTM,SMOTE,negative,negative,856
+NN 3: dense then CNN,original,hyperthyroid,hyperthyroid,0
+NN 3: dense then CNN,original,hyperthyroid,hypothyroid,14
+NN 3: dense then CNN,original,hyperthyroid,negative,11
+NN 3: dense then CNN,original,hypothyroid,hyperthyroid,0
+NN 3: dense then CNN,original,hypothyroid,hypothyroid,59
+NN 3: dense then CNN,original,hypothyroid,negative,12
+NN 3: dense then CNN,original,negative,hyperthyroid,0
+NN 3: dense then CNN,original,negative,hypothyroid,103
+NN 3: dense then CNN,original,negative,negative,773
+NN 3: dense then CNN,SMOTE,hyperthyroid,hyperthyroid,0
+NN 3: dense then CNN,SMOTE,hyperthyroid,hypothyroid,10
+NN 3: dense then CNN,SMOTE,hyperthyroid,negative,15
+NN 3: dense then CNN,SMOTE,hypothyroid,hyperthyroid,0
+NN 3: dense then CNN,SMOTE,hypothyroid,hypothyroid,64
+NN 3: dense then CNN,SMOTE,hypothyroid,negative,7
+NN 3: dense then CNN,SMOTE,negative,hyperthyroid,0
+NN 3: dense then CNN,SMOTE,negative,hypothyroid,53
+NN 3: dense then CNN,SMOTE,negative,negative,823
+NN 4: MLP + CNN,original,hyperthyroid,hyperthyroid,14
+NN 4: MLP + CNN,original,hyperthyroid,hypothyroid,0
+NN 4: MLP + CNN,original,hyperthyroid,negative,11
+NN 4: MLP + CNN,original,hypothyroid,hyperthyroid,0
+NN 4: MLP + CNN,original,hypothyroid,hypothyroid,68
+NN 4: MLP + CNN,original,hypothyroid,negative,3
+NN 4: MLP + CNN,original,negative,hyperthyroid,7
+NN 4: MLP + CNN,original,negative,hypothyroid,9
+NN 4: MLP + CNN,original,negative,negative,860
+NN 4: MLP + CNN,SMOTE,hyperthyroid,hyperthyroid,15
+NN 4: MLP + CNN,SMOTE,hyperthyroid,hypothyroid,1
+NN 4: MLP + CNN,SMOTE,hyperthyroid,negative,9
+NN 4: MLP + CNN,SMOTE,hypothyroid,hyperthyroid,0
+NN 4: MLP + CNN,SMOTE,hypothyroid,hypothyroid,66
+NN 4: MLP + CNN,SMOTE,hypothyroid,negative,5
+NN 4: MLP + CNN,SMOTE,negative,hyperthyroid,6
+NN 4: MLP + CNN,SMOTE,negative,hypothyroid,9
+NN 4: MLP + CNN,SMOTE,negative,negative,861

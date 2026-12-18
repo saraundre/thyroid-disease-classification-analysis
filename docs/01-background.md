@@ -38,6 +38,7 @@ The records use finer diagnoses, which this study groups into the two classes:
 | Hyperthyroid | Too much thyroid hormone | hyperthyroid |
 | T3 toxic | T3 raised while T4 may be normal | hyperthyroid |
 | Toxic goitre | An enlarged thyroid producing too much hormone | hyperthyroid |
+| Secondary toxic | The pituitary over-stimulates the thyroid (one patient, in the test file only) | hyperthyroid |
 
 ## What each record contains
 
@@ -64,7 +65,7 @@ The records were supplied by the Garvan Institute in Sydney (spelled "Garavan" i
 
 Quinlan is known for decision-tree learning, and the files are formatted for his C4 decision-tree program. The UCI notes point to two papers for the original experiments: *Inductive knowledge acquisition: a case study* (Quinlan, Compton, Horn and Lazarus, 1986) and *Induction of decision trees* (Quinlan, 1986). The records have been a standard benchmark for medical classification since.
 
-The UCI collection holds several thyroid files. This study uses two, `allhypo.data` and `allhyper.data`, which hold the same 2,800 patients with a hypothyroid diagnosis in one and a hyperthyroid diagnosis in the other. Both also come with a separate test file of 972 patients, which is not used here; all evaluation is done by splitting the 2,800.
+The UCI collection holds several thyroid files. This study uses two, `allhypo.data` and `allhyper.data`, which hold the same 2,800 patients with a hypothyroid diagnosis in one and a hyperthyroid diagnosis in the other. Both also come with a separate test file, `allhypo.test` and `allhyper.test`, of 972 further patients. Model comparison and every choice of setting use only the 2,800; the 972 are kept back and used once, at the end, as an independent test.
 
 ## How the project began
 

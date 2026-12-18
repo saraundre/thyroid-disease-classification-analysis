@@ -2,14 +2,16 @@
 
 ## The records
 
-The data comes from the Garvan Institute in Sydney and was published by Ross Quinlan through the UCI Machine Learning Repository. It is one of the standard benchmark datasets for medical classification; [chapter 1](01-background.md) gives its history and explains the tests and diagnoses. Two of its files are used here:
+The data comes from the Garvan Institute in Sydney and was published by Ross Quinlan through the UCI Machine Learning Repository. It is one of the standard benchmark datasets for medical classification; [chapter 1](01-background.md) gives its history and explains the tests and diagnoses. Four of its files are used here:
 
 | File | Rows | Diagnosis column |
 |---|---|---|
 | `allhypo.data` | 2,800 | negative, or one of three hypothyroid subtypes |
 | `allhyper.data` | 2,800 | negative, or one of three hyperthyroid subtypes |
+| `allhypo.test` | 972 | as `allhypo.data`, for different patients |
+| `allhyper.test` | 972 | as `allhyper.data`, for different patients (one further subtype, secondary toxic) |
 
-Both files hold the same 2,800 patients in the same order, with identical features. Only the diagnosis column differs. [`data.load`](../src/thyroid/data.py) checks this before joining them: each row ends with a record number after a `|`, and the two files must list the same numbers in the same order.
+The two `.data` files hold the same 2,800 patients in the same order, with identical features. Only the diagnosis column differs. The same holds for the two `.test` files and their 972 patients, none of whom appear in the `.data` files. All training, tuning and model comparison use the 2,800; the 972 are used once, as a final independent test (chapter 4). [`data.load`](../src/thyroid/data.py) checks this before joining them: each row ends with a record number after a `|`, and the two files must list the same numbers in the same order.
 
 Each row has 29 features: age and sex, thirteen yes/no flags from the patient's history (on thyroxine, pregnant, thyroid surgery, lithium and so on), five hormone measurements, a "was it measured" flag for each, a sixth hormone (TBG) and the referring clinic.
 
@@ -17,11 +19,11 @@ Each row has 29 features: age and sex, thirteen yes/no flags from the patient's 
 
 The subtypes are merged into three classes:
 
-| Class | From | Records |
-|---|---|---|
-| hypothyroid | compensated, primary and secondary hypothyroid | 220 |
-| hyperthyroid | hyperthyroid, T3 toxic, goitre | 77 |
-| negative | everything else | 2,503 |
+| Class | From | Records | Test records |
+|---|---|---|---|
+| hypothyroid | compensated, primary and secondary hypothyroid | 220 | 71 |
+| hyperthyroid | hyperthyroid, T3 toxic, goitre, secondary toxic | 77 | 25 |
+| negative | everything else | 2,503 | 876 |
 
 No record is positive in both files, so the merge never has to choose.
 

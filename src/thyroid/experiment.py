@@ -1,4 +1,4 @@
-"""The two evaluation protocols.
+"""The evaluation protocols.
 
 holdout  the 2023 design: one 70/30 split (random_state=109, 840 test rows),
          classical models trained on SMOTE-balanced data, networks on the
@@ -7,6 +7,9 @@ holdout  the 2023 design: one 70/30 split (random_state=109, 840 test rows),
 cv       the comparison this repository argues for: repeated stratified
          5-fold cross-validation, with preprocessing and SMOTE fitted inside
          each training fold and every model trained on the same balanced data.
+independent_test
+         a final check on patients no model or setting has seen: train on
+         all 2,800 .data patients, score once on the 972 .test patients.
 
 In both, the test rows are never resampled and never used to fit the
 preprocessing, so every score is measured on real, unseen patients.
@@ -96,6 +99,39 @@ def holdout(X_raw: pd.DataFrame, y_raw: pd.Series, seed: int = 0, include_neural
             rows.append({"model": name, "trained_on": "SMOTE" if balanced else "original",
                          **scores(y_test, pred), "seconds": time.perf_counter() - start})
     return pd.DataFrame(rows)
+
+
+def independent_test(X_raw: pd.DataFrame, y_raw: pd.Series, Xt_raw: pd.DataFrame, yt_raw: pd.Series,
+                     seed: int = 0, include_neural: bool = True):
+    """Train on all 2,800 .data patients and score once on the 972 .test patients.
+
+    The same recipe as the hold-out protocol: preprocessing and SMOTE fitted
+    on the training patients only, classical models on balanced data, the
+    baseline on the real class mix, networks on both. No setting is chosen
+    by looking at these patients. Returns the scores and each model's
+    predictions, keyed by (model, trained_on).
+    """
+    y_train, y_test = encode_labels(y_raw), encode_labels(yt_raw)
+    prep = Preprocessor().fit(X_raw)
+    X_train, X_test = prep.transform(X_raw), prep.transform(Xt_raw)
+    X_bal, y_bal = SMOTE(random_state=seed).fit_resample(X_train, y_train)
+
+    rows, predictions = [], {}
+    for name, model in all_models(seed, include_neural).items():
+        if isinstance(model, DummyClassifier):
+            settings = [False]
+        elif isinstance(model, TorchClassifier):
+            settings = [False, True]
+        else:
+            settings = [True]
+        for balanced in settings:
+            trained_on = "SMOTE" if balanced else "original"
+            start = time.perf_counter()
+            pred = _fit_predict(model, *(X_bal, y_bal) if balanced else (X_train, y_train), X_test)
+            predictions[(name, trained_on)] = pred
+            rows.append({"model": name, "trained_on": trained_on,
+                         **scores(y_test, pred), "seconds": time.perf_counter() - start})
+    return pd.DataFrame(rows), predictions, y_test
 
 
 def cross_validate(X_raw: pd.DataFrame, y_raw: pd.Series, seed: int = 0, n_repeats: int = 3,

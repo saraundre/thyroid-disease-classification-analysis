@@ -9,7 +9,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from thyroid.data import CLASSES, FEATURES, Preprocessor, encode_labels, load  # noqa: E402
+from thyroid.data import CLASSES, FEATURES, Preprocessor, _read, encode_labels, load  # noqa: E402
 from thyroid.models import HybridNB, classical_models  # noqa: E402
 
 DATA = ROOT / "data"
@@ -27,6 +27,14 @@ class Loading(unittest.TestCase):
         self.assertEqual(len(self.y), 2800)
         self.assertEqual(self.y.value_counts().to_dict(),
                          {"negative": 2503, "hypothyroid": 220, "hyperthyroid": 77})
+
+    def test_independent_test_files(self):
+        """The .test files give 972 patients, none of them in the .data files."""
+        Xt, yt = load(DATA, test=True)
+        self.assertEqual(yt.value_counts().to_dict(),
+                         {"negative": 876, "hypothyroid": 71, "hyperthyroid": 25})
+        records = lambda name: set(_read(DATA / name)["record"])  # noqa: E731
+        self.assertFalse(records("allhypo.data") & records("allhypo.test"))
 
     def test_twenty_features(self):
         """Preprocessing gives 20 columns with no missing values left."""

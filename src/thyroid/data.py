@@ -5,6 +5,10 @@ patients in the same order and differ only in their diagnosis column. They are
 joined row by row into one three-class label: hypothyroid, hyperthyroid or
 negative.
 
+UCI also ships allhypo.test and allhyper.test: 972 further patients in the
+same format, none of whom appear in the .data files. They are used only for
+the final independent test (run_uci_test.py), never for training or tuning.
+
 Typical use:
 
     X_raw, y = load(download("data"))
@@ -31,11 +35,16 @@ from sklearn.base import BaseEstimator, TransformerMixin
 
 UCI_ZIP = "https://archive.ics.uci.edu/static/public/102/thyroid+disease.zip"
 
-# SHA-256 of the two files as published by UCI (and as used in 2023). A moved
-# or changed file fails loudly here instead of silently changing the results.
+# SHA-256 of the files as published by UCI (the .data files are also those
+# used in 2023). A moved or changed file fails loudly here instead of
+# silently changing the results.
 FILES = {
     "allhypo.data": "273bfa43c6ad226204cb42d17365143723786db447b074abb71a23a632c1ff53",
     "allhyper.data": "0f51a31e457233ce24b38a8ee4f47089a240e76af547eaa8595461be98e36f75",
+}
+TEST_FILES = {
+    "allhypo.test": "4dc8a3964d76944ad84e7c242c7155684a3d603576245f2ed64e2c6d072d9422",
+    "allhyper.test": "6a4812e382d013c3ebf6e06e21e84686aa78f1391cad4c75867c9bbcaf5d573b",
 }
 
 # The files have no header row. These are the 30 columns in file order, as
@@ -77,8 +86,11 @@ FEATURES = list(NUMERIC) + FLAGS  # 5 continuous then 15 binary, 20 in all
 CLASSES = ["hyperthyroid", "hypothyroid", "negative"]  # alphabetical, as LabelEncoder sorts
 
 # Diagnoses grouped into the two disease classes. Everything else is negative.
+# "goitre" in allhyper is toxic goitre. "secondary toxic" (overactivity driven
+# by the pituitary) occurs once, in allhyper.test only; the UCI notes list it
+# with the hyperthyroid conditions.
 HYPO = {"compensated hypothyroid", "primary hypothyroid", "secondary hypothyroid"}
-HYPER = {"hyperthyroid", "T3 toxic", "goitre"}
+HYPER = {"hyperthyroid", "T3 toxic", "goitre", "secondary toxic"}
 
 MAX_PLAUSIBLE_AGE = 120
 
@@ -88,18 +100,19 @@ MAX_PLAUSIBLE_AGE = 120
 # ---------------------------------------------------------------------------
 
 def download(data_dir: str | Path) -> Path:
-    """Fetch the two source files from the UCI repository if they are not already there.
+    """Fetch the four source files from the UCI repository if they are not already there.
 
-    The repository ships both files in data/, so this only runs when they
+    The repository ships all four in data/, so this only runs when they
     have been deleted or a different folder is given. Returns the folder.
     """
     data_dir = Path(data_dir)
-    if all((data_dir / f).exists() for f in FILES):
+    names = {**FILES, **TEST_FILES}
+    if all((data_dir / f).exists() for f in names):
         return data_dir
     data_dir.mkdir(parents=True, exist_ok=True)
     with urllib.request.urlopen(UCI_ZIP, timeout=60) as response:
         archive = zipfile.ZipFile(io.BytesIO(response.read()))
-    for name in FILES:
+    for name in names:
         (data_dir / name).write_bytes(archive.read(name))
     return data_dir
 
@@ -118,32 +131,37 @@ def _read(path: Path) -> pd.DataFrame:
     return df
 
 
-def verify(data_dir: str | Path) -> None:
-    """Raise ValueError if either source file differs from the published UCI file."""
-    for name, expected in FILES.items():
+def verify(data_dir: str | Path, files: dict = FILES) -> None:
+    """Raise ValueError if any of the given source files differs from the published UCI file."""
+    for name, expected in files.items():
         actual = hashlib.sha256((Path(data_dir) / name).read_bytes()).hexdigest()
         if actual != expected:
             raise ValueError(f"{name} does not match the published UCI file (SHA-256 {actual})")
 
 
-def load(data_dir: str | Path) -> tuple[pd.DataFrame, pd.Series]:
-    """Return the 2,800 records as raw features and a three-class label.
+def load(data_dir: str | Path, test: bool = False) -> tuple[pd.DataFrame, pd.Series]:
+    """Return the records as raw features and a three-class label.
+
+    test=False gives the 2,800 patients in the .data files, used for all
+    training and model comparison. test=True gives the 972 patients in the
+    .test files, kept for the final independent test.
 
     The features are returned unprocessed (missing values included), so that
     Preprocessor can be fitted on training rows only.
     """
     data_dir = Path(data_dir)
-    verify(data_dir)
-    hypo = _read(data_dir / "allhypo.data")
-    hyper = _read(data_dir / "allhyper.data")
+    suffix = "test" if test else "data"
+    verify(data_dir, TEST_FILES if test else FILES)
+    hypo = _read(data_dir / f"allhypo.{suffix}")
+    hyper = _read(data_dir / f"allhyper.{suffix}")
     # The join below is by position, so first make sure row i is the same
     # patient in both files.
     if not (hypo["record"].equals(hyper["record"])):
-        raise ValueError("allhypo.data and allhyper.data are not in the same record order")
+        raise ValueError(f"allhypo.{suffix} and allhyper.{suffix} are not in the same record order")
 
-    # allhypo.data gives the hypothyroid diagnosis and allhyper.data the
-    # hyperthyroid one. No patient has a positive diagnosis in both files, so
-    # the order of the two checks does not change any label.
+    # allhypo gives the hypothyroid diagnosis and allhyper the hyperthyroid
+    # one. No patient has a positive diagnosis in both files, so the order of
+    # the two checks does not change any label.
     label = np.where(
         hypo["diagnosis"].isin(HYPO), "hypothyroid",
         np.where(hyper["diagnosis"].isin(HYPER), "hyperthyroid", "negative"),
