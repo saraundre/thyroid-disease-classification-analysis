@@ -1,0 +1,21 @@
+feature,importance_mean,importance_std
+TSH,0.3904,0.0299
+FTI,0.2018,0.0186
+on thyroxine,0.0930,0.0157
+T3,0.0556,0.0209
+sex,0.0224,0.0123
+tumor,0.0183,0.0054
+T4U,0.0140,0.0110
+age,0.0093,0.0072
+psych,0.0047,0.0061
+thyroid surgery,0.0032,0.0012
+query hyperthyroid,0.0007,0.0035
+I131 treatment,0.0005,0.0024
+goitre,0.0000,0.0000
+pregnant,0.0000,0.0000
+on antithyroid medication,0.0000,0.0000
+sick,0.0000,0.0000
+hypopituitary,0.0000,0.0000
+lithium,0.0000,0.0000
+query hypothyroid,-0.0008,0.0030
+query on thyroxine,-0.0053,0.0036

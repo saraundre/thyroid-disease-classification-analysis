@@ -1,0 +1,12 @@
+model_a,model_b,metric,mean_difference,a_wins,ties,b_wins
+Random forest,Decision tree,macro_f1,0.0345,13,1,1
+Random forest,MLP,macro_f1,0.0684,14,0,1
+Hybrid NB,Logistic regression,balanced_accuracy,0.0036,8,0,7
+Hybrid NB,LDA,balanced_accuracy,0.0076,7,0,8
+Hybrid NB,Logistic regression,hyperthyroid_recall,0.0828,12,2,1
+Hybrid NB,LDA,hyperthyroid_recall,0.0928,10,3,2
+Hybrid NB,Random forest,hyperthyroid_recall,0.1964,14,1,0
+alpha 0.464,alpha 0,macro_f1,0.0204,13,0,2
+alpha 0.464,alpha 0,balanced_accuracy,0.0077,7,0,8
+alpha 0.464,alpha 0,hyperthyroid_recall,0.0094,3,10,2
+alpha 0.464,alpha 0,accuracy,0.0136,13,0,2

@@ -1,0 +1,91 @@
+model,true,predicted,count
+Decision tree,hyperthyroid,hyperthyroid,23
+Decision tree,hyperthyroid,hypothyroid,0
+Decision tree,hyperthyroid,negative,3
+Decision tree,hypothyroid,hyperthyroid,0
+Decision tree,hypothyroid,hypothyroid,66
+Decision tree,hypothyroid,negative,2
+Decision tree,negative,hyperthyroid,12
+Decision tree,negative,hypothyroid,4
+Decision tree,negative,negative,730
+Random forest,hyperthyroid,hyperthyroid,23
+Random forest,hyperthyroid,hypothyroid,0
+Random forest,hyperthyroid,negative,3
+Random forest,hypothyroid,hyperthyroid,0
+Random forest,hypothyroid,hypothyroid,67
+Random forest,hypothyroid,negative,1
+Random forest,negative,hyperthyroid,6
+Random forest,negative,hypothyroid,3
+Random forest,negative,negative,737
+SVM (RBF),hyperthyroid,hyperthyroid,19
+SVM (RBF),hyperthyroid,hypothyroid,0
+SVM (RBF),hyperthyroid,negative,7
+SVM (RBF),hypothyroid,hyperthyroid,0
+SVM (RBF),hypothyroid,hypothyroid,61
+SVM (RBF),hypothyroid,negative,7
+SVM (RBF),negative,hyperthyroid,11
+SVM (RBF),negative,hypothyroid,12
+SVM (RBF),negative,negative,723
+Gaussian NB,hyperthyroid,hyperthyroid,24
+Gaussian NB,hyperthyroid,hypothyroid,1
+Gaussian NB,hyperthyroid,negative,1
+Gaussian NB,hypothyroid,hyperthyroid,4
+Gaussian NB,hypothyroid,hypothyroid,63
+Gaussian NB,hypothyroid,negative,1
+Gaussian NB,negative,hyperthyroid,578
+Gaussian NB,negative,hypothyroid,118
+Gaussian NB,negative,negative,50
+Bernoulli NB,hyperthyroid,hyperthyroid,9
+Bernoulli NB,hyperthyroid,hypothyroid,13
+Bernoulli NB,hyperthyroid,negative,4
+Bernoulli NB,hypothyroid,hyperthyroid,5
+Bernoulli NB,hypothyroid,hypothyroid,48
+Bernoulli NB,hypothyroid,negative,15
+Bernoulli NB,negative,hyperthyroid,60
+Bernoulli NB,negative,hypothyroid,389
+Bernoulli NB,negative,negative,297
+Hybrid NB,hyperthyroid,hyperthyroid,25
+Hybrid NB,hyperthyroid,hypothyroid,0
+Hybrid NB,hyperthyroid,negative,1
+Hybrid NB,hypothyroid,hyperthyroid,0
+Hybrid NB,hypothyroid,hypothyroid,65
+Hybrid NB,hypothyroid,negative,3
+Hybrid NB,negative,hyperthyroid,70
+Hybrid NB,negative,hypothyroid,25
+Hybrid NB,negative,negative,651
+Logistic regression,hyperthyroid,hyperthyroid,24
+Logistic regression,hyperthyroid,hypothyroid,0
+Logistic regression,hyperthyroid,negative,2
+Logistic regression,hypothyroid,hyperthyroid,0
+Logistic regression,hypothyroid,hypothyroid,67
+Logistic regression,hypothyroid,negative,1
+Logistic regression,negative,hyperthyroid,52
+Logistic regression,negative,hypothyroid,25
+Logistic regression,negative,negative,669
+LDA,hyperthyroid,hyperthyroid,23
+LDA,hyperthyroid,hypothyroid,0
+LDA,hyperthyroid,negative,3
+LDA,hypothyroid,hyperthyroid,0
+LDA,hypothyroid,hypothyroid,67
+LDA,hypothyroid,negative,1
+LDA,negative,hyperthyroid,47
+LDA,negative,hypothyroid,30
+LDA,negative,negative,669
+k-nearest neighbours,hyperthyroid,hyperthyroid,16
+k-nearest neighbours,hyperthyroid,hypothyroid,0
+k-nearest neighbours,hyperthyroid,negative,10
+k-nearest neighbours,hypothyroid,hyperthyroid,0
+k-nearest neighbours,hypothyroid,hypothyroid,48
+k-nearest neighbours,hypothyroid,negative,20
+k-nearest neighbours,negative,hyperthyroid,12
+k-nearest neighbours,negative,hypothyroid,20
+k-nearest neighbours,negative,negative,714
+MLP,hyperthyroid,hyperthyroid,21
+MLP,hyperthyroid,hypothyroid,0
+MLP,hyperthyroid,negative,5
+MLP,hypothyroid,hyperthyroid,0
+MLP,hypothyroid,hypothyroid,63
+MLP,hypothyroid,negative,5
+MLP,negative,hyperthyroid,13
+MLP,negative,hypothyroid,11
+MLP,negative,negative,722

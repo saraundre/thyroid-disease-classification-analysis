@@ -27,7 +27,7 @@ The hybrid naive Bayes model was designed for this study. Naive Bayes multiplies
 p = (1 - alpha) * gaussian.predict_proba(X[:, :5]) + alpha * bernoulli.predict_proba(X[:, 5:] > 0.5)
 ```
 
-Both single variants fail badly on this data (chapter 4). The hybrid does far better than either, which is the point of building it.
+Both single variants fail badly on this data (chapter 4). The hybrid does far better than either, which is the point of building it. Most of the gain comes from the split itself: the Gaussian half alone, on the five measurements, already reaches a macro F1 of about 0.7. Blending in the Bernoulli half at α ≈ 0.46 adds a little more by cutting false alarms, and above α ≈ 0.6 the flags start to dominate and results fall. Section 5.5 of the [technical report](REPORT.md) has the numbers.
 
 ## Neural networks
 

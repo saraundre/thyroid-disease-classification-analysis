@@ -2,7 +2,7 @@
 
 A comparison of fourteen machine learning models for diagnosing thyroid disease from routine patient records: ten classical classifiers, including a hybrid naive Bayes model designed for this study, and four neural networks. The models classify 2,800 patients from the [UCI Thyroid Disease dataset](https://archive.ics.uci.edu/dataset/102/thyroid+disease) as hypothyroid, hyperthyroid or negative. The evaluation is built for the dataset's main difficulty: the rarest class, hyperthyroid, is under 3% of the records.
 
-**Results.** A random forest is the strongest model overall, with a macro F1 of 0.899 and 98.1% accuracy across 15 cross-validation folds. The hybrid naive Bayes finds the most hyperthyroid patients of any model (92%) and has the highest balanced accuracy (0.911). None of the neural networks beats the random forest.
+**Results.** A random forest is the strongest model overall, with a macro F1 of 0.899 and 98.1% accuracy across 15 cross-validation folds. The hybrid naive Bayes finds the most hyperthyroid patients (92%, ahead of logistic regression, LDA and the random forest in most folds), at the cost of more false alarms. None of the neural networks beats the random forest.
 
 ## Dataset
 
@@ -41,7 +41,7 @@ The four neural networks were evaluated on a fixed 70/30 split (840 test patient
 ## Findings
 
 1. **Tree models lead.** The random forest has the best macro F1 and accuracy, and the steadiest accuracy across folds (± 0.004). Trees handle a mix of hormone measurements and yes/no history flags without scaling, and can set sharp thresholds on a hormone level.
-2. **The hybrid naive Bayes model turns two failures into a strong rare-class detector.** Gaussian naive Bayes treats yes/no flags as bell curves, and Bernoulli naive Bayes ignores the size of a measurement. On this data they reach macro F1 scores of 0.24 and 0.31. The hybrid applies each variant only to the features it suits and blends their probabilities. That lifts macro F1 to 0.73 and gives the best hyperthyroid recall and balanced accuracy of all fourteen models, with the most stable macro F1 across folds (± 0.015). Its trade-off is more false alarms among negative patients, a trade that suits screening, where a missed diagnosis costs more than a follow-up test.
+2. **The hybrid naive Bayes model turns two failures into a strong rare-class detector.** Gaussian naive Bayes treats yes/no flags as bell curves, and Bernoulli naive Bayes ignores the size of a measurement. On this data they reach macro F1 scores of 0.24 and 0.31. The hybrid applies each variant only to the features it suits and blends their probabilities. That lifts macro F1 to 0.73 and gives the best hyperthyroid recall of all fourteen models, with the steadiest macro F1 across folds (± 0.015). Most of the gain comes from giving the measurements their own Gaussian model; blending in the flags then removes false alarms. Its trade-off is more false alarms among negative patients, a trade that suits screening, where a missed diagnosis costs more than a follow-up test.
 3. **Accuracy hides failure on the rare class.** Always answering "negative" is 89% accurate. On the fixed split, one neural network reached 95.4% accuracy while finding 3 of the 26 hyperthyroid patients, and another 90.8% while finding none. Macro F1, balanced accuracy and per-class recall are reported throughout for this reason.
 4. **More complex is not better here.** Convolutional and recurrent layers assume that neighbouring inputs are related, as pixels or time steps are. The 20 columns of a patient record have no such order, and no network beat the random forest.
 
@@ -67,6 +67,7 @@ Everything learned from data is learned from training rows only: the imputation 
 pip install -r requirements.txt
 python src/run_experiments.py --no-neural   # classical models, a few minutes
 python src/run_experiments.py               # adds the neural networks, under an hour on a laptop CPU
+python src/run_analysis.py                  # per-class results, paired fold comparisons, feature importance
 python -m unittest discover tests
 ```
 
@@ -81,9 +82,10 @@ src/
     models.py           ten classical models, hybrid naive Bayes
     neural.py           four neural networks (PyTorch)
     experiment.py       hold-out and cross-validation protocols, metrics
-  run_experiments.py    runs everything, writes results/
+  run_experiments.py    runs both protocols, writes results/
+  run_analysis.py       extra analyses for the report, writes results/analysis/
 tests/                  data, preprocessing and model checks
-results/                holdout.csv, cv_folds.csv, cv_summary.csv
+results/                holdout.csv, cv_folds.csv, cv_summary.csv, analysis/
 data/                   the two UCI files and their notice
 docs/
   GUIDE.md              technical guide: contents and glossary

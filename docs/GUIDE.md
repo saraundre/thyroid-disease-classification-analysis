@@ -34,6 +34,7 @@ flowchart LR
 | `neural.py` | The four PyTorch networks and a small fit/predict wrapper |
 | `experiment.py` | The hold-out and cross-validation protocols, the metrics |
 | `../run_experiments.py` | Command line: runs both protocols and writes `results/` |
+| `../run_analysis.py` | Command line: per-class results, paired fold comparisons, the hybrid's blend weight and feature importance, in `results/analysis/` |
 
 ## Glossary
 
