@@ -1,8 +1,20 @@
 # Thyroid Disease Classification
 
-A comparison of fourteen machine learning models for diagnosing thyroid disease from routine patient records: ten classical classifiers, including a hybrid naive Bayes model designed for this study, and four neural networks. The models classify 2,800 patients from the UCI thyroid dataset as hypothyroid, hyperthyroid or negative. The evaluation is built for the dataset's main difficulty: the rarest class, hyperthyroid, is under 3% of the records.
+A comparison of fourteen machine learning models for diagnosing thyroid disease from routine patient records: ten classical classifiers, including a hybrid naive Bayes model designed for this study, and four neural networks. The models classify 2,800 patients from the [UCI Thyroid Disease dataset](https://archive.ics.uci.edu/dataset/102/thyroid+disease) as hypothyroid, hyperthyroid or negative. The evaluation is built for the dataset's main difficulty: the rarest class, hyperthyroid, is under 3% of the records.
 
 **Results.** A random forest is the strongest model overall, with a macro F1 of 0.899 and 98.1% accuracy across 15 cross-validation folds. The hybrid naive Bayes finds the most hyperthyroid patients of any model (92%) and has the highest balanced accuracy (0.911). None of the neural networks beats the random forest.
+
+## Dataset
+
+**[Thyroid Disease, UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/102/thyroid+disease)**
+
+| | Details |
+|---|---|
+| Source | Garavan Institute records, compiled by Ross Quinlan (1986), [doi:10.24432/C5D010](https://doi.org/10.24432/C5D010) |
+| Files used | `allhypo.data` and `allhyper.data` (the same 2,800 patients, one labelled for hypothyroid conditions, the other for hyperthyroid) |
+| Classes | 2,503 negative, 220 hypothyroid, 77 hyperthyroid |
+| Features | 20: age, four hormone measurements (TSH, T3, T4U, FTI) and 15 yes/no fields such as sex, medication and past thyroid surgery |
+| Licence | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see [`data/NOTICE.md`](data/NOTICE.md) |
 
 ## Results
 
@@ -88,6 +100,3 @@ notebooks/
 | Neural networks | PyTorch (originally Keras) |
 | Data | pandas, NumPy |
 
-## Data
-
-The records are the Thyroid Disease dataset from the UCI Machine Learning Repository, created by Ross Quinlan from Garavan Institute records: Quinlan, R. (1986), [doi:10.24432/C5D010](https://doi.org/10.24432/C5D010). It is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see [`data/NOTICE.md`](data/NOTICE.md).
