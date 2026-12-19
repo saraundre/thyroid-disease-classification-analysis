@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you refer to this work, please cite it as below."
+title: "Thyroid Disease Classification: fourteen models on the UCI thyroid records"
+abstract: >-
+  A comparison of ten classical classifiers, including a hybrid naive Bayes
+  model designed for the study, and four neural networks, diagnosing
+  hypothyroid, hyperthyroid and negative cases from routine patient records.
+  The evaluation is built around the rarest class, hyperthyroid, which is under
+  three per cent of the records: macro F1, balanced accuracy and per-class
+  recall are reported beside a majority-class baseline, over repeated
+  stratified cross-validation and a final independent test on 972 held-back
+  patients.
+authors:
+  - family-names: Undre
+    given-names: Sara Sajid
+type: software
+repository-code: "https://github.com/saraundre/thyroid-disease-classification-analysis"
+license: MIT
+date-released: "2026-12-18"
+keywords:
+  - machine learning
+  - class imbalance
+  - medical data
+  - classification
+  - reproducibility
